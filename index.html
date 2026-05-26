@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop AWS ECS — Cronograma</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d47;
+    --accent: #f97316;
+    --accent2: #38bdf8;
+    --accent3: #a78bfa;
+    --accent4: #34d399;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --danger: #f43f5e;
+    --yellow: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(30,45,71,0.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,45,71,0.4) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    border-left: 4px solid var(--accent);
+    padding-left: 20px;
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  /* Meta strip */
+  .meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 4px;
+  }
+
+  .meta-item .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent) 0%, var(--border) 30%, var(--border) 70%, transparent 100%);
+  }
+
+  .block {
+    display: flex;
+    gap: 0;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .block-index {
+    flex-shrink: 0;
+    width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 18px;
+  }
+
+  .dot-outer {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    position: relative;
+    z-index: 1;
+  }
+
+  .dot-inner {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  .block-content {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .block-content:hover {
+    border-color: var(--muted);
+  }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .block-type {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .block-time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .block-title {
+    font-weight: 600;
+    font-size: 15px;
+    flex: 1;
+    color: #fff;
+  }
+
+  .block-duration {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .block.open .chevron { transform: rotate(180deg); }
+
+  .block-body {
+    display: none;
+    padding: 20px;
+  }
+
+  .block.open .block-body { display: block; }
+
+  .block-desc {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  /* Steps list */
+  .steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .steps li {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .steps li .step-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--bg);
+    background: var(--muted);
+    width: 20px; height: 20px;
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Tags */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  /* Code block */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #79c0ff;
+    line-height: 1.7;
+    margin-top: 14px;
+    overflow-x: auto;
+  }
+
+  .code-block .comment { color: #6e7681; }
+  .code-block .string { color: var(--accent4); }
+  .code-block .key { color: var(--accent2); }
+
+  /* Color variants */
+  .c-orange  { --c: var(--accent); }
+  .c-blue    { --c: var(--accent2); }
+  .c-purple  { --c: var(--accent3); }
+  .c-green   { --c: var(--accent4); }
+  .c-red     { --c: var(--danger); }
+  .c-yellow  { --c: var(--yellow); }
+
+  .dot-outer { border-color: var(--c); }
+  .dot-inner { background: var(--c); }
+
+  .block-type.c-orange  { background: rgba(249,115,22,0.12); color: var(--accent); }
+  .block-type.c-blue    { background: rgba(56,189,248,0.12); color: var(--accent2); }
+  .block-type.c-purple  { background: rgba(167,139,250,0.12); color: var(--accent3); }
+  .block-type.c-green   { background: rgba(52,211,153,0.12); color: var(--accent4); }
+  .block-type.c-red     { background: rgba(244,63,94,0.12); color: var(--danger); }
+  .block-type.c-yellow  { background: rgba(251,191,36,0.12); color: var(--yellow); }
+
+  /* Progress bar */
+  .progress-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 48px;
+    height: 6px;
+  }
+
+  .progress-seg {
+    border-radius: 3px;
+    opacity: 0.7;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 24px;
+    padding-left: 48px;
+  }
+
+  .divider-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Tips box */
+  .tip-box {
+    background: rgba(56,189,248,0.06);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #7dd3fc;
+    line-height: 1.6;
+  }
+
+  .tip-box strong {
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer-brand {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .timeline::before { left: 18px; }
+    .block-index { width: 36px; }
+    .block-header { flex-wrap: wrap; }
+    .block-time { display: none; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Workshop Prático</div>
+    <h1>AWS <span>ECS</span> na Prática<br>Deploy, Scale & Monitor</h1>
+    <p class="subtitle">Cronograma interativo para apresentação e acompanhamento dos estudantes durante o workshop de containers na nuvem com Amazon ECS, ECR, CloudWatch e ALB.</p>
+  </div>
+
+  <!-- Meta -->
+  <div class="meta">
+    <div class="meta-item"><span class="dot" style="background:var(--accent4)"></span> Duração total: ~3h30</div>
+    <div class="meta-item"><span class="dot" style="background:var(--accent2)"></span> 6 módulos</div>
+    <div class="meta-item"><span class="dot" style="background:var(--accent3)"></span> Nível: Intermediário</div>
+    <div class="meta-item"><span class="dot" style="background:var(--yellow)"></span> Demo ao vivo inclusa</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <div class="progress-seg" style="flex:10; background:var(--accent)"></div>
+    <div class="progress-seg" style="flex:15; background:var(--accent2)"></div>
+    <div class="progress-seg" style="flex:20; background:var(--accent3)"></div>
+    <div class="progress-seg" style="flex:25; background:var(--accent4)"></div>
+    <div class="progress-seg" style="flex:20; background:var(--yellow)"></div>
+    <div class="progress-seg" style="flex:10; background:var(--danger)"></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+
+    <!-- MÓDULO 0 -->
+    <div class="block c-orange open" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-orange"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-orange">Abertura</span>
+          <span class="block-time">00:00</span>
+          <span class="block-title">Boas-vindas e Contexto</span>
+          <span class="block-duration">10 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">Apresente o objetivo do workshop, o que os alunos vão construir e aprender. Mostre o diagrama final da arquitetura desde o início para que eles tenham clareza do destino.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> Apresente-se e explique a agenda do dia</li>
+            <li><span class="step-num">2</span> Mostre o diagrama final: App → Docker → ECR → ECS (Fargate) → ALB → CloudWatch</li>
+            <li><span class="step-num">3</span> Explique o problema que containers resolvem (dependências, ambiente, portabilidade)</li>
+            <li><span class="step-num">4</span> Verifique pré-requisitos: AWS CLI configurado, Docker rodando, conta AWS com permissões</li>
+          </ul>
+          <div class="tip-box"><strong>💡 Dica:</strong> Deixe o diagrama projetado o tempo todo. Conforme avançar, vá destacando cada componente na arquitetura.</div>
+          <div class="tags">
+            <span class="tag">introdução</span>
+            <span class="tag">contexto</span>
+            <span class="tag">arquitetura</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">Módulo 1 — Teoria Base</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- MÓDULO 1 -->
+    <div class="block c-blue" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-blue"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-blue">Teoria</span>
+          <span class="block-time">00:10</span>
+          <span class="block-title">Containers, Docker e Por Que ECS?</span>
+          <span class="block-duration">25 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">Fundação conceitual. Explique o fluxo desde o código até o container em produção, e posicione o ECS dentro do ecossistema AWS.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> <strong>O que é um container?</strong> — Diferença entre VMs e containers. Isolamento de processo, imagem imutável, portabilidade.</li>
+            <li><span class="step-num">2</span> <strong>Docker refresh rápido</strong> — Dockerfile → Image → Container. Mostre um Dockerfile simples na tela.</li>
+            <li><span class="step-num">3</span> <strong>O problema de rodar containers em produção</strong> — E se o container cair? E se precisar de 10 instâncias? Quem gerencia? → Necessidade de um orquestrador.</li>
+            <li><span class="step-num">4</span> <strong>ECS vs EKS vs EC2 puro</strong> — Quando usar cada um. ECS é mais simples, sem necessidade de gerenciar o plano de controle do Kubernetes.</li>
+            <li><span class="step-num">5</span> <strong>Fargate vs EC2 Launch Type</strong> — Fargate = serverless, sem gerenciar servidores. EC2 = mais controle, mais responsabilidade.</li>
+            <li><span class="step-num">6</span> <strong>Conceitos-chave do ECS:</strong> Cluster → Service → Task Definition → Task → Container</li>
+          </ul>
+          <div class="code-block">
+<span class="comment"># Hierarquia do ECS (mental model)</span>
+<span class="key">Cluster</span>          <span class="comment"># Agrupamento lógico de recursos</span>
+  └── <span class="key">Service</span>       <span class="comment"># Mantém N tasks rodando, faz rolling deploy</span>
+        └── <span class="key">Task</span>    <span class="comment"># Instância em execução de uma Task Definition</span>
+              └── <span class="key">Container(s)</span>  <span class="comment"># O container Docker de fato</span>
+<span class="key">Task Definition</span>  <span class="comment"># "Template" que descreve a task (imagem, CPU, RAM, env vars)</span>
+          </div>
+          <div class="tip-box"><strong>💡 Dica:</strong> Pergunte para a turma: "Quem já usou Docker?" Ajuste a profundidade da explicação com base nas respostas.</div>
+          <div class="tags">
+            <span class="tag">containers</span><span class="tag">docker</span><span class="tag">ecs</span><span class="tag">fargate</span><span class="tag">orquestração</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">Módulo 2 — ECR</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- MÓDULO 2 -->
+    <div class="block c-purple" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-purple"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-purple">Teoria + Demo</span>
+          <span class="block-time">00:35</span>
+          <span class="block-title">ECR — Registro Privado de Imagens</span>
+          <span class="block-duration">30 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">O ECR (Elastic Container Registry) é onde suas imagens Docker ficam armazenadas na AWS. Explique o conceito e faça o primeiro push ao vivo.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> <strong>O que é um registry?</strong> — Analogia: é como o GitHub, mas para imagens Docker. DockerHub é público, ECR é privado e integrado à IAM.</li>
+            <li><span class="step-num">2</span> <strong>Vantagens do ECR:</strong> Integração nativa com ECS/EKS/CodePipeline, scan de vulnerabilidades, replicação entre regiões, lifecycle policies para economizar custo.</li>
+            <li><span class="step-num">3</span> <strong>Demo — Criar o repositório no ECR:</strong> Console AWS → ECR → Create Repository → Nome: workshop-app</li>
+            <li><span class="step-num">4</span> <strong>Demo — Build e push da imagem:</strong> Execute os comandos ao vivo no terminal.</li>
+            <li><span class="step-num">5</span> <strong>Mostrar no console:</strong> Imagem aparecendo no ECR com tag, digest, tamanho e data de push.</li>
+            <li><span class="step-num">6</span> Explique imutabilidade de tags e boas práticas de versionamento (evite usar :latest em produção).</li>
+          </ul>
+          <div class="code-block">
+<span class="comment"># 1. Autenticar Docker no ECR</span>
+aws ecr get-login-password --region us-east-1 | \
+  docker login --username AWS \
+  --password-stdin <span class="string">123456789.dkr.ecr.us-east-1.amazonaws.com</span>
+
+<span class="comment"># 2. Build da imagem</span>
+docker build -t <span class="string">workshop-app</span> .
+
+<span class="comment"># 3. Tag para o ECR</span>
+docker tag workshop-app:latest \
+  <span class="string">123456789.dkr.ecr.us-east-1.amazonaws.com/workshop-app:v1.0</span>
+
+<span class="comment"># 4. Push</span>
+docker push <span class="string">123456789.dkr.ecr.us-east-1.amazonaws.com/workshop-app:v1.0</span>
+          </div>
+          <div class="tip-box"><strong>💡 Dica:</strong> Antes do workshop, faça o build localmente para evitar lentidão. O push ao vivo demonstra o processo, mas pode ser lento dependendo da conexão.</div>
+          <div class="tags">
+            <span class="tag">ecr</span><span class="tag">registry</span><span class="tag">docker push</span><span class="tag">iam</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">Módulo 3 — ECS + ALB</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- MÓDULO 3 -->
+    <div class="block c-green" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-green"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-green">Demo Principal</span>
+          <span class="block-time">01:05</span>
+          <span class="block-title">Criando Cluster, Service, ALB e Primeiro Deploy</span>
+          <span class="block-duration">55 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">O núcleo do workshop. Configure toda a infraestrutura passo a passo, explicando cada decisão de configuração enquanto faz ao vivo.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> <strong>Task Definition (15 min)</strong> — Criar nova Task Definition: tipo Fargate, imagem ECR, configurar CPU (256) e RAM (512MB), porta 3000 (ou 8080), variáveis de ambiente, log group CloudWatch.</li>
+            <li><span class="step-num">2</span> <strong>Application Load Balancer — ALB (10 min)</strong> — Explique: o ALB distribui o tráfego entre as tasks. Crie o ALB: VPC padrão, subnets públicas, Security Group liberando porta 80. Target Group → IP mode, health check em /health.</li>
+            <li><span class="step-num">3</span> <strong>Criar o Cluster ECS (5 min)</strong> — Console ECS → Create Cluster → Networking only (Fargate). Mostre que o cluster é apenas um agrupamento lógico, sem servidores para gerenciar.</li>
+            <li><span class="step-num">4</span> <strong>Criar o Service (15 min)</strong> — Launch type: Fargate. Task Definition: selecionar a criada. Desired count: 2 tasks. VPC, subnets privadas, Security Group permitindo porta do container. Associar ao ALB e Target Group.</li>
+            <li><span class="step-num">5</span> <strong>Acompanhar o deploy (10 min)</strong> — Mostrar as tasks iniciando em tempo real, health checks passando, ALB registrando targets. Abrir o DNS do ALB no browser: aplicação funcionando!</li>
+          </ul>
+          <div class="code-block">
+<span class="comment"># Task Definition (trecho JSON simplificado)</span>
+{
+  <span class="key">"family"</span>: <span class="string">"workshop-app"</span>,
+  <span class="key">"networkMode"</span>: <span class="string">"awsvpc"</span>,
+  <span class="key">"requiresCompatibilities"</span>: [<span class="string">"FARGATE"</span>],
+  <span class="key">"cpu"</span>: <span class="string">"256"</span>,
+  <span class="key">"memory"</span>: <span class="string">"512"</span>,
+  <span class="key">"containerDefinitions"</span>: [{
+    <span class="key">"name"</span>: <span class="string">"app"</span>,
+    <span class="key">"image"</span>: <span class="string">"123456789.dkr.ecr.us-east-1.amazonaws.com/workshop-app:v1.0"</span>,
+    <span class="key">"portMappings"</span>: [{<span class="key">"containerPort"</span>: 3000}],
+    <span class="key">"logConfiguration"</span>: {
+      <span class="key">"logDriver"</span>: <span class="string">"awslogs"</span>,
+      <span class="key">"options"</span>: { <span class="key">"awslogs-group"</span>: <span class="string">"/ecs/workshop-app"</span> }
+    }
+  }]
+}
+          </div>
+          <div class="tip-box"><strong>💡 Dica:</strong> Enquanto o deploy corre (pode levar 2-3 min), explique o que está acontecendo nos bastidores: Fargate aloca recursos, puxa a imagem do ECR, inicia o container e registra no ALB.</div>
+          <div class="tags">
+            <span class="tag">cluster</span><span class="tag">service</span><span class="tag">task definition</span><span class="tag">alb</span><span class="tag">fargate</span><span class="tag">target group</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">☕ Pausa</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- PAUSA -->
+    <div class="block c-yellow" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-yellow"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-yellow">Pausa</span>
+          <span class="block-time">02:00</span>
+          <span class="block-title">Intervalo — Café e Dúvidas Rápidas</span>
+          <span class="block-duration">15 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">Aproveite o intervalo para tirar dúvidas individuais e garantir que todos conseguiram acompanhar o deploy.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> Confirme com a turma: a aplicação está acessível pelo DNS do ALB?</li>
+            <li><span class="step-num">2</span> Tire dúvidas de quem ficou para trás</li>
+            <li><span class="step-num">3</span> Deixe no projetor um resumo do que foi feito até aqui</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">Módulo 4 — Auto Scaling</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- MÓDULO 4 -->
+    <div class="block c-red" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-red"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-red">Demo Interativa</span>
+          <span class="block-time">02:15</span>
+          <span class="block-title">Auto Scaling — Escala Automática sob Carga</span>
+          <span class="block-duration">30 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">A parte mais visual do workshop. Configure auto scaling e gere carga para que os alunos vejam as tasks surgindo em tempo real.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> <strong>Conceito (5 min)</strong> — Explique o problema: 2 tasks são suficientes agora, mas e em um pico? Auto Scaling ajusta o "desired count" automaticamente baseado em métricas.</li>
+            <li><span class="step-num">2</span> <strong>Configurar Auto Scaling (10 min)</strong> — ECS Service → Update → Auto Scaling → Add scaling policy. Tipo: Target Tracking. Métrica: ECSServiceAverageCPUUtilization. Target: 50%. Min tasks: 1, Max tasks: 6.</li>
+            <li><span class="step-num">3</span> <strong>Gerar carga (10 min)</strong> — Use hey, ab ou k6 para gerar requisições. Mostre o CloudWatch com CPU subindo. Após ~2 min, as tasks começam a escalar.</li>
+            <li><span class="step-num">4</span> <strong>Observar scale-in (5 min)</strong> — Pare o load. Mostrar o cooldown period. As tasks extras são terminadas gradualmente.</li>
+          </ul>
+          <div class="code-block">
+<span class="comment"># Gerar carga com 'hey' (instale: go install github.com/rakyll/hey@latest)</span>
+hey -z 3m -c 50 http://&lt;ALB_DNS&gt;/
+
+<span class="comment"># Ou com Apache Bench</span>
+ab -n 100000 -c 100 http://&lt;ALB_DNS&gt;/
+
+<span class="comment"># Monitorar tasks em tempo real via CLI</span>
+watch -n 5 'aws ecs describe-services \
+  --cluster workshop-cluster \
+  --services workshop-service \
+  --query "services[0].{Running:runningCount,Desired:desiredCount,Pending:pendingCount}"'
+          </div>
+          <div class="tip-box"><strong>💡 Dica:</strong> Abra o console do ECS e do CloudWatch lado a lado enquanto a carga roda. A turma vai ver as métricas subindo e as tasks sendo criadas em tempo real — isso é o momento "uau" do workshop.</div>
+          <div class="tags">
+            <span class="tag">auto scaling</span><span class="tag">target tracking</span><span class="tag">cpu utilization</span><span class="tag">scale-out</span><span class="tag">scale-in</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">Módulo 5 — Rolling Update</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- MÓDULO 5 -->
+    <div class="block c-blue" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-blue"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-blue">Demo</span>
+          <span class="block-time">02:45</span>
+          <span class="block-title">Rolling Deployment — Deploy sem Downtime</span>
+          <span class="block-duration">20 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">Demonstre como o ECS faz deployments sem interrupção de serviço — substituindo gradualmente tasks antigas por novas.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> <strong>Conceito (5 min)</strong> — Explique minimum healthy percent (100%) e maximum percent (200%): o ECS sobe tasks novas antes de derrubar as antigas. Nenhuma requisição é perdida.</li>
+            <li><span class="step-num">2</span> <strong>Fazer uma mudança na app (3 min)</strong> — Edite algo visível na aplicação (ex: texto na página, cor de fundo) para que a mudança seja perceptível no browser.</li>
+            <li><span class="step-num">3</span> <strong>Build e push da nova versão (3 min)</strong> — Tag v2.0 e push para o ECR.</li>
+            <li><span class="step-num">4</span> <strong>Criar nova revisão da Task Definition (2 min)</strong> — Altere a tag da imagem para v2.0.</li>
+            <li><span class="step-num">5</span> <strong>Atualizar o Service (7 min)</strong> — ECS → Service → Update → Nova Task Definition. Observe as tasks sendo substituídas gradualmente. Recarregue o browser: a nova versão aparece sem downtime!</li>
+          </ul>
+          <div class="code-block">
+<span class="comment"># Build e push v2</span>
+docker build -t workshop-app:v2.0 .
+docker tag workshop-app:v2.0 \
+  <span class="string">123456789.dkr.ecr.us-east-1.amazonaws.com/workshop-app:v2.0</span>
+docker push <span class="string">123456789.dkr.ecr.us-east-1.amazonaws.com/workshop-app:v2.0</span>
+
+<span class="comment"># Forçar novo deploy via CLI</span>
+aws ecs update-service \
+  --cluster workshop-cluster \
+  --service workshop-service \
+  --force-new-deployment
+          </div>
+          <div class="tip-box"><strong>💡 Dica:</strong> Deixe um terminal rodando <code>curl</code> em loop no DNS do ALB enquanto o deploy acontece — mostre que as respostas nunca param de chegar. Zero downtime visível!</div>
+          <div class="tags">
+            <span class="tag">rolling update</span><span class="tag">zero downtime</span><span class="tag">task definition revision</span><span class="tag">blue/green</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">Módulo 6 — Observabilidade</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- MÓDULO 6 -->
+    <div class="block c-purple" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-purple"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-purple">Teoria + Demo</span>
+          <span class="block-time">03:05</span>
+          <span class="block-title">CloudWatch — Logs, Métricas e Alarmes</span>
+          <span class="block-duration">20 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">Nenhum sistema em produção existe sem observabilidade. Mostre como monitorar a aplicação com CloudWatch Logs e métricas do ECS.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> <strong>Logs das Tasks (8 min)</strong> — CloudWatch → Log Groups → /ecs/workshop-app. Mostre os logs de cada container. Explique o awslogs log driver configurado na Task Definition.</li>
+            <li><span class="step-num">2</span> <strong>Métricas do ECS (5 min)</strong> — CloudWatch → Metrics → ECS → Cluster & Service metrics. CPU, Memory utilization, running task count. Mostre o gráfico da sessão de load test anterior.</li>
+            <li><span class="step-num">3</span> <strong>Criar um Alarme (7 min)</strong> — Alarme de CPU &gt; 80% → notificação por SNS/email. Explique como isso se integra ao PagerDuty, Slack, etc. em produção.</li>
+          </ul>
+          <div class="tip-box"><strong>💡 Dica:</strong> Mostre o Container Insights se a conta tiver habilitado — os dashboards prontos impressionam bastante e mostram o valor do ecossistema AWS.</div>
+          <div class="tags">
+            <span class="tag">cloudwatch</span><span class="tag">logs</span><span class="tag">métricas</span><span class="tag">alarmes</span><span class="tag">observabilidade</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">
+      <span class="divider-label">Encerramento</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- ENCERRAMENTO -->
+    <div class="block c-orange" onclick="toggle(this)">
+      <div class="block-index">
+        <div class="dot-outer c-orange"><div class="dot-inner"></div></div>
+      </div>
+      <div class="block-content">
+        <div class="block-header">
+          <span class="block-type c-orange">Wrap-up</span>
+          <span class="block-time">03:25</span>
+          <span class="block-title">Recap, Próximos Passos e Perguntas</span>
+          <span class="block-duration">15 min</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="block-body">
+          <p class="block-desc">Consolide o aprendizado, aponte os próximos passos e abra para perguntas da turma.</p>
+          <ul class="steps">
+            <li><span class="step-num">1</span> <strong>Recap visual</strong> — Volte ao diagrama de arquitetura e percorra cada componente citando o que foi feito: Código → Docker → ECR → ECS Task Definition → Service → Fargate → ALB → CloudWatch</li>
+            <li><span class="step-num">2</span> <strong>O que não cobrimos (mas existem)</strong> — CI/CD com CodePipeline, ECS com EC2 launch type, Blue/Green deploy com CodeDeploy, Service Mesh com App Mesh, Secrets Manager para variáveis sensíveis</li>
+            <li><span class="step-num">3</span> <strong>⚠️ Lembrete de custo</strong> — Delete os recursos criados: Service, Cluster, ALB, Target Group, ECR images, CloudWatch Log Groups. Mostre onde deletar cada um.</li>
+            <li><span class="step-num">4</span> <strong>Recursos para continuar:</strong> AWS ECS Workshop oficial (ecsworkshop.com), AWS Well-Architected, Free Tier da AWS</li>
+            <li><span class="step-num">5</span> <strong>Perguntas abertas</strong> — Abra o espaço para Q&A</li>
+          </ul>
+          <div class="tip-box"><strong>⚠️ Importante:</strong> Não saia do workshop sem deletar os recursos. Fargate + ALB podem custar se deixados rodando. Faça isso ao vivo com a turma para que eles aprendam o processo de limpeza também.</div>
+          <div class="tags">
+            <span class="tag">recap</span><span class="tag">limpeza</span><span class="tag">próximos passos</span><span class="tag">Q&A</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end timeline -->
+
+  <div class="footer">
+    <span>Workshop <span class="footer-brand">AWS ECS</span> — Cronograma Interativo</span>
+    <span>Clique nos blocos para expandir ▼</span>
+  </div>
+
+</div>
+
+<script>
+function toggle(el) {
+  el.classList.toggle('open');
+}
+// Open first block by default (already done via class)
+</script>
+</body>
+</html>
